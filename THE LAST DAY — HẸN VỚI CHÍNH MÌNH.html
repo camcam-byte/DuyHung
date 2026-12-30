@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>THE LAST DAY — HẸN VỚI CHÍNH MÌNH (31/12/2026 → 01/01/2027)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --accent-gold: #ffd166;
+      --accent-blue: #60a5fa;
+      --glass-bg: rgba(10, 15, 28, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-dark);
+      color: #f1f5f9;
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    }
+
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .font-serif-title {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    .font-mono-clock {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Cinematic letterbox bars */
+    .cinema-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: 0;
+      background: #000;
+      z-index: 40;
+      transition: height 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .cinema-active .cinema-bar-top,
+    .cinema-active .cinema-bar-bottom {
+      height: clamp(18px, 3.5vh, 36px);
+    }
+    .cinema-bar-top { top: 0; }
+    .cinema-bar-bottom { bottom: 0; }
+
+    /* Dynamic Background Canvas */
+    #scene-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      transition: filter 1s ease;
+    }
+
+    /* Atmospheric overlay vignette */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(circle at center, transparent 42%, rgba(3, 6, 14, 0.72) 100%);
+      transition: background 1.2s ease;
+    }
+
+    /* Scene Flash / Fade transition layer */
+    #transition-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      pointer-events: none;
+      background: #000;
+      opacity: 0;
+      transition: opacity 0.65s ease;
+    }
+
+    /* Character SVG Animations */
+    @keyframes floatBreath {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes runBounce {
+      0%, 100% { transform: translateY(0px) rotate(1deg); }
+      50% { transform: translateY(-10px) rotate(-2deg); }
+    }
+    @keyframes volleyballPop {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-12px) scale(1.03); }
+    }
+    @keyframes lightPulse {
+      0%, 100% { transform: scale(1); opacity: 0.85; filter: drop-shadow(0 0 18px rgba(255, 214, 102, 0.9)); }
+      50% { transform: scale(1.22); opacity: 1; filter: drop-shadow(0 0 36px rgba(255, 255, 255, 1)); }
+    }
+
+    .char-breath { animation: floatBreath 3.8s ease-in-out infinite; }
+    .char-run { animation: runBounce 0.42s ease-in-out infinite; }
+    .char-play { animation: volleyballPop 1.4s ease-in-out infinite; }
+    .orb-pulse { animation: lightPulse 2.2s ease-in-out infinite; }
+
+    /* Glassmorphism dialogue panel */
+    .dialogue-box {
+      background: linear-gradient(180deg, rgba(12, 18, 34, 0.82) 0%, rgba(7, 11, 22, 0.94) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    /* Typing dots for chat */
+    @keyframes typingDot {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    .typing-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #94a3b8;
+      animation: typingDot 1.2s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    /* Subtle scrollbar for chat & notebook */
+    .custom-scroll::-webkit-scrollbar { width: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 999px; }
+
+    /* Floating glow button */
+    .btn-glow {
+      background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 50%, #fde68a 100%);
+      color: #0f172a;
+      box-shadow: 0 0 25px rgba(251, 191, 36, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-glow:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 0 38px rgba(251, 191, 36, 0.7);
+    }
+    .btn-glow:active { transform: scale(0.98); }
+
+    /* Title screen shimmer */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeSlideUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* Typewriter caret */
+    .caret {
+      display: inline-block;
+      width: 2px;
+      height: 1.05em;
+      background: #fde68a;
+      margin-left: 3px;
+      vertical-align: -2px;
+      animation: blink 0.8s steps(1) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* Countdown pulse */
+    @keyframes countPop {
+      0% { transform: scale(0.8); opacity: 0.2; }
+      30% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 0.95; }
+    }
+    .count-pop { animation: countPop 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
+  </style>
+</head>
+<body class="cinema-active">
+
+  <!-- Background Animated Canvas (City, Room, Volleyball, Rain, Fireworks, 3D Time Tunnel, Dawn) -->
+  <canvas id="scene-canvas"></canvas>
+  <div class="vignette" id="vignette"></div>
+
+  <!-- Letterbox bars -->
+  <div class="cinema-bar cinema-bar-top"></div>
+  <div class="cinema-bar cinema-bar-bottom"></div>
+
+  <!-- Scene Transition Overlay -->
+  <div id="transition-overlay"></div>
+
+  <!-- ===================== START SCREEN ===================== -->
+  <div id="start-screen" class="fixed inset-0 z-30 flex flex-col items-center justify-center px-5 text-center bg-gradient-to-b from-slate-950/60 via-slate-950/40 to-slate-950/85">
+    <div class="max-w-2xl w-full space-y-6 animate-fade-up">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-xs sm:text-sm tracking-widest uppercase text-amber-200">
+        <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+        31/12/2026 → 01/01/2027 • 70 Phân Cảnh Điện Ảnh
+      </div>
+
+      <h1 class="font-serif-title text-4xl sm:text-6xl md:text-7xl font-semibold tracking-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)] leading-tight">
+        THE LAST DAY
+      </h1>
+      <p class="text-lg sm:text-2xl font-light tracking-[0.22em] text-amber-200/95 uppercase">
+        Hẹn Với Chính Mình
+      </p>
+
+      <p class="text-sm sm:text-base text-slate-200/85 max-w-lg mx-auto leading-relaxed">
+        Một hành trình khép lại quá khứ, trân trọng những người đã ở lại, và tự tay viết tiếp câu chuyện của năm 2027.
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
+        <button id="btn-start" class="btn-glow w-full sm:w-auto px-8 py-3.5 rounded-2xl font-semibold text-base tracking-wide cursor-pointer">
+          Bắt Đầu Hành Trình
+        </button>
+        <button id="btn-continue" class="hidden w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-medium text-base backdrop-blur-md transition cursor-pointer">
+          Tiếp Tục (<span id="continue-scene-num">1</span>/70)
+        </button>
+      </div>
+
+      <div class="flex items-center justify-center gap-4 pt-3 text-xs text-slate-300/80">
+        <button id="btn-guide" class="underline decoration-dotted hover:text-amber-200 cursor-pointer">Hướng dẫn điều khiển</button>
+        <span>•</span>
+        <button id="btn-toggle-audio-start" class="hover:text-amber-200 cursor-pointer">🔊 Âm thanh: Bật</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== GUIDE MODAL ===================== -->
+  <div id="guide-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="dialogue-box max-w-md w-full rounded-3xl p-6 space-y-4">
+      <h3 class="text-xl font-semibold text-amber-200">Hướng dẫn trải nghiệm</h3>
+      <ul class="text-sm text-slate-200/90 space-y-2.5 leading-relaxed list-disc list-inside">
+        <li>Nhấn nút <strong>Tiếp tục</strong>, phím <strong>Space / Enter</strong> hoặc chạm vào hộp thoại để sang cảnh tiếp theo.</li>
+        <li>Nên bật <strong>âm thanh</strong> (hoặc đeo tai nghe) để cảm nhận nhạc nền piano, tiếng đồng hồ, mưa rơi, bóng chuyền và pháo hoa.</li>
+        <li>Ở một số mốc cảm xúc, bạn sẽ có <strong>lựa chọn tương tác</strong> ảnh hưởng đến biểu cảm và lời thoại của Hùng.</li>
+        <li>Ở Chương 7, bạn có thể viết mục tiêu & tâm tư của riêng mình cho năm 2027.</li>
+      </ul>
+      <div class="pt-2 flex justify-end">
+        <button id="btn-close-guide" class="px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-semibold text-sm hover:bg-amber-300 cursor-pointer">Đã hiểu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MAIN GAME HUD & STAGE ===================== -->
+  <div id="game-ui" class="hidden fixed inset-0 z-20 flex flex-col justify-between pointer-events-none">
+
+    <!-- Top HUD -->
+    <div class="pointer-events-auto flex items-center justify-between gap-2 px-3 sm:px-6 pt-6 sm:pt-10">
+      <div class="flex items-center gap-2 sm:gap-3 bg-slate-950/60 backdrop-blur-md border border-white/15 rounded-2xl px-3 sm:px-4 py-1.5 sm:py-2">
+        <div class="w-2 h-2 rounded-full bg-amber-300"></div>
+        <div class="flex flex-col leading-tight">
+          <span id="hud-chapter" class="text-[10px] sm:text-xs uppercase tracking-wider text-amber-200/90 font-semibold">Chương 1</span>
+          <span id="hud-title" class="text-xs sm:text-sm text-white/95 font-medium truncate max-w-[160px] sm:max-w-[260px]">THE LAST NIGHT</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <div class="hidden sm:flex items-center gap-2 bg-slate-950/60 backdrop-blur-md border border-white/15 rounded-2xl px-3 py-1.5 text-xs text-slate-200 font-mono-clock">
+          <span id="hud-clock">23:47</span>
+          <span class="text-white/30">|</span>
+          <span id="hud-scene-counter">1/70</span>
+        </div>
+        <button id="btn-auto" title="Tự động chuyển cảnh" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-950/60 hover:bg-slate-800/80 border border-white/15 text-xs text-slate-200 backdrop-blur-md transition cursor-pointer">
+          Auto: Tắt
+        </button>
+        <button id="btn-audio" title="Bật/Tắt âm thanh" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-950/60 hover:bg-slate-800/80 border border-white/15 text-xs text-slate-200 backdrop-blur-md transition cursor-pointer">
+          🔊
+        </button>
+        <button id="btn-restart" title="Chơi lại từ đầu" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-950/60 hover:bg-slate-800/80 border border-white/15 text-xs text-slate-200 backdrop-blur-md transition cursor-pointer">
+          ↺
+        </button>
+      </div>
+    </div>
+
+    <!-- Thin progress bar at very top -->
+    <div class="fixed top-0 left-0 right-0 h-1 bg-white/10 z-50">
+      <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-400 via-amber-300 to-rose-300 transition-all duration-500" style="width: 1.4%;"></div>
+    </div>
+
+    <!-- CENTER STAGE: Dynamic Character, Countdown, Orb, Phone, Notebook, End Screen -->
+    <div class="relative flex-1 flex items-center justify-center px-3 overflow-hidden">
+
+      <!-- Character Stage (Hùng + Companion silhouette when needed) -->
+      <div id="character-stage" class="relative flex items-end justify-center gap-4 sm:gap-10 transition-all duration-700 pointer-events-none select-none translate-y-4 sm:translate-y-6">
+        <!-- SVG Character: Hùng -->
+        <div id="hung-container" class="char-breath w-44 sm:w-56 md:w-64 transition-all duration-500">
+          <!-- Injected dynamically via SVG renderer -->
+        </div>
+
+        <!-- Optional Supporting Character / Object visual -->
+        <div id="side-visual" class="hidden sm:flex flex-col items-center justify-center transition-all duration-500"></div>
+      </div>
+
+      <!-- Dramatic Center Text Overlay (e.g., 23:47, Chapter cards, Countdown, Light voice) -->
+      <div id="center-overlay" class="hidden pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-6">
+        <div id="center-kicker" class="text-xs sm:text-sm uppercase tracking-[0.28em] text-amber-200/90 mb-2"></div>
+        <div id="center-big" class="font-mono-clock text-4xl sm:text-6xl md:text-7xl font-semibold text-white drop-shadow-[0_0_30px_rgba(255,255,255,0.45)]"></div>
+        <div id="center-sub" class="text-sm sm:text-lg text-slate-200/90 mt-3 max-w-xl leading-relaxed"></div>
+      </div>
+
+      <!-- Magic Light Orb (Chapter 3) -->
+      <div id="light-orb" class="hidden pointer-events-none absolute right-[18%] sm:right-[24%] top-[32%] w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-white via-amber-200 to-amber-500 orb-pulse"></div>
+
+      <!-- Modern Smartphone UI (Chapter 2: Trúc & Hùng chat, Ending scene) -->
+      <div id="phone-overlay" class="hidden pointer-events-auto absolute inset-0 flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-sm z-30">
+        <div class="w-full max-w-[340px] sm:max-w-[370px] h-[440px] sm:h-[500px] bg-slate-950 border-[6px] border-slate-800 rounded-[2.4rem] shadow-[0_25px_70px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden relative">
+          <!-- Notch -->
+          <div class="w-28 h-5 bg-slate-900 rounded-b-2xl mx-auto flex items-center justify-center gap-2 shrink-0">
+            <div class="w-10 h-1 rounded-full bg-slate-700"></div>
+            <div class="w-2 h-2 rounded-full bg-slate-700"></div>
+          </div>
+          <!-- Chat Header -->
+          <div class="px-4 py-2.5 bg-slate-900/95 border-b border-white/10 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-full bg-gradient-to-br from-rose-300 via-amber-200 to-sky-300 flex items-center justify-center text-slate-900 font-bold text-sm shadow">
+                T
+              </div>
+              <div>
+                <div class="text-sm font-semibold text-white leading-none">Trúc</div>
+                <div id="chat-status" class="text-[11px] text-emerald-400 mt-1">Đang hoạt động</div>
+              </div>
+            </div>
+            <div id="chat-header-time" class="text-[11px] font-mono-clock text-slate-400">22:14</div>
+          </div>
+          <!-- Chat Messages -->
+          <div id="chat-body" class="flex-1 p-3.5 space-y-2.5 overflow-y-auto custom-scroll bg-gradient-to-b from-slate-950 to-slate-900/95">
+            <!-- Messages appended dynamically -->
+          </div>
+          <!-- Typing indicator -->
+          <div id="chat-typing" class="hidden px-4 py-1.5 text-[11px] text-slate-400 flex items-center gap-2 bg-slate-900/80">
+            <span>Trúc đang gõ</span>
+            <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+          </div>
+          <!-- Bottom bar -->
+          <div class="px-3 py-2.5 bg-slate-900 border-t border-white/10 flex items-center gap-2 shrink-0">
+            <div class="flex-1 bg-slate-800/90 rounded-full px-3.5 py-1.5 text-xs text-slate-400">Nhắn tin cho Trúc...</div>
+            <button id="btn-close-phone" class="px-3 py-1.5 rounded-full bg-amber-400 text-slate-950 font-semibold text-xs hover:bg-amber-300 cursor-pointer">Tiếp tục</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chapter 7: Interactive 2027 Notebook -->
+      <div id="notebook-overlay" class="hidden pointer-events-auto absolute inset-0 flex items-center justify-center p-3 sm:p-6 bg-slate-950/65 backdrop-blur-sm z-30">
+        <div class="w-full max-w-2xl max-h-[78vh] overflow-y-auto custom-scroll bg-[#fdf8ee] text-slate-800 rounded-3xl shadow-[0_25px_70px_rgba(0,0,0,0.65)] border border-amber-200/80 p-5 sm:p-8 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-300/70 pb-3">
+            <div>
+              <p class="text-[11px] uppercase tracking-[0.22em] text-amber-700 font-semibold">Trang đầu tiên • 01/01/2027</p>
+              <h2 class="font-serif-title text-2xl sm:text-3xl font-semibold text-slate-900">MY 2027 — MY NEW CHAPTER</h2>
+            </div>
+            <span class="text-2xl">📖</span>
+          </div>
+
+          <div class="bg-amber-50/90 border border-amber-200/70 rounded-2xl p-4 space-y-1.5">
+            <p class="text-xs font-semibold uppercase tracking-wider text-amber-800 mb-2">10 mục tiêu Hùng tự nhủ:</p>
+            <ol class="text-xs sm:text-sm text-slate-700 space-y-1 list-decimal list-inside leading-relaxed">
+              <li>Học tập nghiêm túc, hiệu quả và cẩn thận hơn.</li>
+              <li>Phát triển khả năng Toán, Vật lý và Hóa học.</li>
+              <li>Tiếp tục khám phá những điều thú vị trong Vật lý.</li>
+              <li>Đọc thêm nhiều cuốn sách hay.</li>
+              <li>Dành thời gian cho bóng chuyền và những đam mê của bản thân.</li>
+              <li>Tự tin hơn trong giao tiếp, hòa nhập và kết nối với bạn bè.</li>
+              <li>Trân trọng những người bạn đã đồng hành cùng mình.</li>
+              <li>Học cách yêu thương và tôn trọng bản thân.</li>
+              <li>Chấp nhận quá khứ, không để những chuyện đã qua ngăn cản tương lai.</li>
+              <li>Cố gắng hoàn thiện bản thân từng ngày.</li>
+            </ol>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label for="input-goals" class="block text-sm font-semibold text-slate-800 mb-1">
+                Mục tiêu hoặc điều bạn muốn làm trong năm 2027:
+              </label>
+              <textarea id="input-goals" rows="3" placeholder="Ví dụ: Cẩn thận hơn khi làm bài, đọc 5 cuốn sách, chơi bóng chuyền thật vui..." class="w-full rounded-2xl border border-amber-300 bg-white px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none"></textarea>
+            </div>
+            <div>
+              <label for="input-reflection" class="block text-sm font-semibold text-slate-800 mb-1">
+                Một vài dòng tâm tư muốn nhắn nhủ bản thân khi khép lại 2026:
+              </label>
+              <textarea id="input-reflection" rows="3" placeholder="Cảm ơn bản thân vì đã kiên cường đi qua năm 2026..." class="w-full rounded-2xl border border-amber-300 bg-white px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none"></textarea>
+            </div>
+          </div>
+
+          <div id="notebook-feedback" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-sm text-emerald-800 font-medium">
+            Đã lưu lại những dòng chữ cho năm 2027 của bạn.
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center justify-end gap-2.5 pt-1">
+            <button id="btn-skip-notebook" class="w-full sm:w-auto px-5 py-2.5 rounded-2xl border border-slate-300 text-slate-600 text-sm font-medium hover:bg-slate-100 cursor-pointer">
+              Viết sau & tiếp tục
+            </button>
+            <button id="btn-save-notebook" class="btn-glow w-full sm:w-auto px-6 py-2.5 rounded-2xl text-sm font-semibold cursor-pointer">
+              Lưu & Gửi Vào Hành Trình 2027
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Final Ending Screen (Scene 70) -->
+      <div id="ending-overlay" class="hidden pointer-events-auto absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-amber-100/20 via-slate-950/75 to-slate-950/95 backdrop-blur-md z-30">
+        <div class="max-w-xl w-full space-y-5 animate-fade-up">
+          <p class="text-xs sm:text-sm uppercase tracking-[0.28em] text-amber-200">The End — A New Beginning</p>
+          <div class="font-serif-title text-3xl sm:text-5xl text-white leading-tight space-y-1">
+            <div>DEAR ME,</div>
+            <div class="text-amber-200">YOU MADE IT THROUGH 2026.</div>
+          </div>
+          <p class="text-lg sm:text-2xl font-light text-white/95 tracking-wide">
+            NOW, IT'S YOUR TIME TO BLOOM.
+          </p>
+          <p class="font-mono-clock text-sm sm:text-base text-sky-200 tracking-[0.2em]">
+            WELCOME TO 2027.
+          </p>
+          <p class="text-xs sm:text-sm italic text-slate-200/85 pt-2 leading-relaxed">
+            "Có những người không thể thay đổi những gì đã xảy ra với ta, nhưng họ có thể khiến hành trình phía trước trở nên ấm áp hơn."
+          </p>
+          <div class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button id="btn-view-saved" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-medium cursor-pointer">
+              Xem lại sổ tay 2027
+            </button>
+            <button id="btn-play-again" class="btn-glow w-full sm:w-auto px-8 py-3 rounded-2xl text-sm font-semibold cursor-pointer">
+              Chơi Lại Hành Trình
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom Dialogue & Interactive Choices -->
+    <div id="dialogue-wrapper" class="pointer-events-auto px-3 sm:px-6 pb-6 sm:pb-10 w-full max-w-4xl mx-auto">
+      <!-- Interactive Choices Container -->
+      <div id="choices-container" class="hidden flex flex-col sm:flex-row gap-2.5 mb-3 justify-center"></div>
+
+      <!-- Dialogue Box -->
+      <div id="dialogue-box" class="dialogue-box rounded-3xl p-4 sm:p-6 cursor-pointer relative overflow-hidden">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2.5">
+            <span id="speaker-badge" class="inline-block px-3 py-1 rounded-full text-xs sm:text-sm font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/30">
+              Hùng
+            </span>
+            <span id="mood-tag" class="text-[11px] text-slate-400 hidden sm:inline"></span>
+          </div>
+          <span class="text-[11px] text-slate-400 sm:hidden font-mono-clock" id="mobile-counter">1/70</span>
+        </div>
+
+        <p id="dialogue-text" class="text-sm sm:text-base md:text-[17px] text-slate-100 leading-relaxed min-h-[3.2rem] sm:min-h-[3.6rem]">
+        </p>
+
+        <div class="flex items-center justify-between mt-3 pt-2 border-t border-white/10">
+          <span id="scene-hint" class="text-[11px] sm:text-xs text-slate-400">Chạm hoặc nhấn Space để tiếp tục</span>
+          <div class="flex items-center gap-2">
+            <button id="btn-prev" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 text-slate-200 text-xs transition cursor-pointer">
+              ← Trước
+            </button>
+            <button id="btn-next" class="px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-xs sm:text-sm transition cursor-pointer">
+              Tiếp tục →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Saved Goals Modal -->
+  <div id="saved-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="dialogue-box max-w-md w-full rounded-3xl p-6 space-y-4">
+      <h3 class="text-lg font-semibold text-amber-200">Những dòng chữ bạn đã lưu cho 2027</h3>
+      <div class="space-y-3 text-sm text-slate-200">
+        <div>
+          <p class="text-xs uppercase tracking-wider text-slate-400 mb-1">Mục tiêu:</p>
+          <p id="saved-goals-text" class="bg-white/5 rounded-xl p-3 whitespace-pre-wrap"></p>
+        </div>
+        <div>
+          <p class="text-xs uppercase tracking-wider text-slate-400 mb-1">Tâm tư khép lại 2026:</p>
+          <p id="saved-reflection-text" class="bg-white/5 rounded-xl p-3 whitespace-pre-wrap"></p>
+        </div>
+      </div>
+      <div class="flex justify-end">
+        <button id="btn-close-saved" class="px-5 py-2 rounded-xl bg-amber-400 text-slate-950 font-semibold text-sm cursor-pointer">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. AUDIO ENGINE (Web Audio API — No External Files Required)
+    // =========================================================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.masterGain = null;
+        this.musicTimer = null;
+        this.tickTimer = null;
+        this.currentMood = 'night';
+        this.chordStep = 0;
+      }
+
+      init() {
+        if (this.ctx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        this.ctx = new AudioCtx();
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = this.enabled ? 0.32 : 0;
+        this.masterGain.connect(this.ctx.destination);
+      }
+
+      resume() {
+        this.init();
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      toggle() {
+        this.enabled = !this.enabled;
+        if (this.masterGain && this.ctx) {
+          this.masterGain.gain.setTargetAtTime(this.enabled ? 0.32 : 0, this.ctx.currentTime, 0.15);
+        }
+        return this.enabled;
+      }
+
+      playTone(freq, duration = 1.6, type = 'sine', volume = 0.15, delay = 0) {
+        if (!this.ctx || !this.enabled) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + duration + 0.05);
+      }
+
+      startMusic(mood = 'night') {
+        this.currentMood = mood;
+        if (this.musicTimer) clearInterval(this.musicTimer);
+        this.musicTimer = setInterval(() => {
+          if (!this.ctx || !this.enabled) return;
+          const palettes = {
+            night: [[220, 261.63, 329.63], [174.61, 220, 261.63], [196, 246.94, 293.66], [164.81, 196, 246.94]],
+            memory: [[220, 261.63, 329.63], [196, 246.94, 329.63], [174.61, 220, 293.66], [164.81, 196, 246.94]],
+            volleyball: [[261.63, 329.63, 392], [293.66, 369.99, 440], [329.63, 392, 493.88], [261.63, 329.63, 392]],
+            chat: [[261.63, 329.63, 392], [220, 261.63, 329.63], [174.61, 261.63, 329.63], [196, 293.66, 392]],
+            light: [[293.66, 369.99, 440], [329.63, 415.30, 493.88], [392, 493.88, 587.33], [329.63, 415.30, 493.88]],
+            tunnel: [[220, 329.63, 440], [261.63, 392, 523.25], [293.66, 440, 587.33], [329.63, 493.88, 659.25]],
+            warm: [[261.63, 329.63, 392, 493.88], [174.61, 220, 261.63, 329.63], [196, 246.94, 293.66, 392], [261.63, 329.63, 392, 523.25]]
+          };
+          const chords = palettes[this.currentMood] || palettes.night;
+          const chord = chords[this.chordStep % chords.length];
+          this.chordStep++;
+          chord.forEach((f, idx) => {
+            this.playTone(f, this.currentMood === 'tunnel' ? 1.1 : 2.6, idx === 0 ? 'triangle' : 'sine', this.currentMood === 'tunnel' ? 0.08 : 0.06, idx * 0.12);
+          });
+        }, 2300);
+      }
+
+      playTick() {
+        this.playTone(880, 0.06, 'square', 0.04);
+      }
+
+      playMessage() {
+        this.playTone(660, 0.14, 'sine', 0.12);
+        this.playTone(990, 0.22, 'sine', 0.1, 0.08);
+      }
+
+      playVolleyball() {
+        if (!this.ctx || !this.enabled) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(70, now + 0.14);
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      }
+
+      playFirework() {
+        if (!this.ctx || !this.enabled) return;
+        this.playTone(140, 0.35, 'sawtooth', 0.12);
+        this.playTone(520, 0.5, 'triangle', 0.09, 0.05);
+        this.playTone(780, 0.6, 'sine', 0.07, 0.1);
+      }
+
+      setTicking(active) {
+        if (this.tickTimer) { clearInterval(this.tickTimer); this.tickTimer = null; }
+        if (active) {
+          this.tickTimer = setInterval(() => this.playTick(), 1000);
+        }
+      }
+    }
+    const sound = new SoundEngine();
+
+    // =========================================================================
+    // 2. CHARACTER SVG RENDERER — HÙNG (10 Emotions + Diverse Poses)
+    // =========================================================================
+    function renderHungSVG(emotion = 'normal', pose = 'desk') {
+      // Eye shapes & mouth curves per emotion
+      const expressions = {
+        normal: {
+          eyes: `<circle cx="84" cy="92" r="4.5" fill="#1e293b"/><circle cx="116" cy="92" r="4.5" fill="#1e293b"/><circle cx="85.5" cy="90.5" r="1.4" fill="#fff"/><circle cx="117.5" cy="90.5" r="1.4" fill="#fff"/>`,
+          brows: `<path d="M76 82 Q84 80 91 82" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M109 82 Q116 80 124 82" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+          mouth: `<path d="M94 114 Q100 116 106 114" stroke="#334155" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+          blush: ''
+        },
+        sad: {
+          eyes: `<ellipse cx="84" cy="94" rx="4.5" ry="3.8" fill="#1e293b"/><ellipse cx="116" cy="94" rx="4.5" ry="3.8" fill="#1e293b"/><circle cx="85" cy="93" r="1.2" fill="#e0f2fe"/><circle cx="117" cy="93" r="1.2" fill="#e0f2fe"/>`,
+          brows: `<path d="M75 84 L90 80" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M110 80 L125 84" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+          mouth: `<path d="M93 118 Q100 112 107 118" stroke="#334155" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+          blush: ''
+        },
+        disappointed: {
+          eyes: `<path d="M78 93 Q84 97 90 93" stroke="#1e293b" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M110 93 Q116 97 122 93" stroke="#1e293b" stroke-width="2.8" fill="none" stroke-linecap="round"/>`,
+          brows: `<path d="M76 83 L90 82" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M110 82 L124 83" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+          mouth: `<path d="M94 116 L106 116" stroke="#334155" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+          blush: ''
+        },
+        thoughtful: {
+          eyes: `<circle cx="86" cy="91" r="4.2" fill="#1e293b"/><circle cx="118" cy="91" r="4.2" fill="#1e293b"/><circle cx="87" cy="90" r="1.2" fill="#fff"/><circle cx="119" cy="90" r="1.2" fill="#fff"/>`,
+          brows: `<path d="M76 80 Q84 78 91 81" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M109 82 Q116 80 124 82" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+          mouth: `<path d="M95 115 Q101 114 105 116" stroke="#334155" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+          blush: ''
+        },
+        surprised: {
+          eyes: `<circle cx="84" cy="91" r="5.5" fill="#1e293b"/><circle cx="116" cy="91" r="5.5" fill="#1e293b"/><circle cx="86" cy="89" r="2" fill="#fff"/><circle cx="118" cy="89" r="2" fill="#fff"/>`,
+          brows: `<path d="M76 76 Q84 72 91 76" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M109 76 Q116 72 124 76" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+          mouth: `<ellipse cx="100" cy="116" rx="4.5" ry="5.5" fill="#334155"/>`,
+          blush: ''
+        },
+        shy: {
+          eyes: `<circle cx="82" cy="93" r="4" fill="#1e293b"/><circle cx="114" cy="93" r="4" fill="#1e293b"/><circle cx="83" cy="91.5" r="1.3" fill="#fff"/><circle cx="115" cy="91.5" r="1.3" fill="#fff"/>`,
+          brows: `<path d="M76 82 L90 80" stroke="#1e293b" stroke-width="2.3" fill="none" stroke-linecap="round"/><path d="M110 80 L124 82" stroke="#1e293b" stroke-width="2.3" fill="none" stroke-linecap="round"/>`,
+          mouth: `<path d="M95 115 Q100 119 105 115" stroke="#334155" stroke-width="2.3" fill="none" stroke-linecap="round"/>`,
+          blush: `<ellipse cx="74" cy="104" rx="7" ry="4" fill="#fda4af" opacity="0.55"/><ellipse cx="126" cy="104" rx="7" ry="4" fill="#fda4af" opacity="0.55"/>`
+        },
+        hopeful: {
+          eyes: `<circle cx="84" cy="91" r="5" fill="#1e293b"/><circle cx="116" cy="91" r="5" fill="#1e293b"/><circle cx="86" cy="89" r="2" fill="#fef08a"/><circle cx="118" cy="89" r="2" fill="#fef08a"/>`,
+          brows: `<path d="M76 79 Q84 76 91 79" stroke="#1e293b" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M109 79 Q116 76 124 79" stroke="#1e293b" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+          mouth: `<path d="M93 114 Q100 120 107 114" stroke="#334155" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+          blush: `<ellipse cx="74" cy="104" rx="5" ry="2.8" fill="#fca5a5" opacity="0.3"/>`
+        },
+        determined: {
+          eyes: `<circle cx="84" cy="91" r="4.6" fill="#0f172a"/><circle cx="116" cy="91" r="4.6" fill="#0f172a"/><circle cx="85.5" cy="89.5" r="1.5" fill="#fde047"/><circle cx="117.5" cy="89.5" r="1.5" fill="#fde047"/>`,
+          brows: `<path d="M75 79 L91 83" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M109 83 L125 79" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+          mouth: `<path d="M93 114 Q100 118 108 112" stroke="#1e293b" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
+          blush: ''
+        },
+        happy: {
+          eyes: `<path d="M78 93 Q84 85 90 93" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M110 93 Q116 85 122 93" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+          brows: `<path d="M76 79 Q84 76 91 79" stroke="#1e293b" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M109 79 Q116 76 124 79" stroke="#1e293b" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+          mouth: `<path d="M91 112 Q100 124 109 112 Z" fill="#f43f5e" stroke="#334155" stroke-width="2"/>`,
+          blush: `<ellipse cx="74" cy="103" rx="6.5" ry="3.5" fill="#fda4af" opacity="0.48"/><ellipse cx="126" cy="103" rx="6.5" ry="3.5" fill="#fda4af" opacity="0.48"/>`
+        },
+        smile: {
+          eyes: `<circle cx="84" cy="92" r="4.5" fill="#1e293b"/><circle cx="116" cy="92" r="4.5" fill="#1e293b"/><circle cx="85.5" cy="90.5" r="1.6" fill="#fff"/><circle cx="117.5" cy="90.5" r="1.6" fill="#fff"/>`,
+          brows: `<path d="M76 80 Q84 78 91 80" stroke="#1e293b" stroke-width="2.3" fill="none" stroke-linecap="round"/><path d="M109 80 Q116 78 124 80" stroke="#1e293b" stroke-width="2.3" fill="none" stroke-linecap="round"/>`,
+          mouth: `<path d="M91 113 Q100 122 109 113" stroke="#334155" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
+          blush: `<ellipse cx="74" cy="104" rx="5.5" ry="3" fill="#fda4af" opacity="0.35"/><ellipse cx="126" cy="104" rx="5.5" ry="3" fill="#fda4af" opacity="0.35"/>`
+        }
+      };
+
+      const ex = expressions[emotion] || expressions.normal;
+      const isJersey = pose === 'volleyball';
+      const shirtFill = isJersey ? '#0284c7' : '#334155';
+      const shirtAccent = isJersey ? '#fde047' : '#60a5fa';
+
+      let propSVG = '';
+      if (pose === 'volleyball') {
+        propSVG = `
+          <g transform="translate(142, 136)">
+            <circle cx="0" cy="0" r="22" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5"/>
+            <path d="M-20 -4 Q0 -14 20 -4" fill="none" stroke="#0284c7" stroke-width="3"/>
+            <path d="M-16 14 Q0 0 18 10" fill="none" stroke="#f59e0b" stroke-width="3"/>
+            <path d="M-4 -21 Q6 0 -2 21" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+          </g>`;
+      } else if (pose === 'book') {
+        propSVG = `
+          <g transform="translate(64, 152) rotate(-6)">
+            <rect x="0" y="0" width="72" height="44" rx="5" fill="#1e3a8a" stroke="#93c5fd" stroke-width="2"/>
+            <line x1="36" y1="0" x2="36" y2="44" stroke="#93c5fd" stroke-width="2"/>
+            <text x="18" y="25" font-size="10" fill="#fde68a" text-anchor="middle" font-family="serif">F=ma</text>
+            <text x="54" y="25" font-size="9" fill="#e0f2fe" text-anchor="middle" font-family="serif">E=mc²</text>
+          </g>`;
+      } else if (pose === 'phone') {
+        propSVG = `
+          <g transform="translate(128, 140) rotate(12)">
+            <rect x="0" y="0" width="26" height="44" rx="5" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+            <rect x="3" y="5" width="20" height="33" rx="2" fill="#38bdf8" opacity="0.85"/>
+          </g>`;
+      }
+
+      return `
+        <svg viewBox="0 0 200 230" class="w-full h-auto drop-shadow-[0_14px_28px_rgba(0,0,0,0.55)]">
+          <!-- Back Hair -->
+          <path d="M56 96 C48 48, 76 24, 102 24 C132 24, 154 50, 146 98 L138 118 L62 118 Z" fill="#111827"/>
+          <!-- Neck -->
+          <rect x="89" y="122" width="22" height="22" rx="6" fill="#fde2c7"/>
+          <!-- Shoulders / Outfit -->
+          <path d="M40 220 C42 162, 64 140, 100 140 C136 140, 158 162, 160 220 Z" fill="${shirtFill}" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
+          <!-- Collar / Accent -->
+          <path d="M84 140 L100 162 L116 140" fill="none" stroke="${shirtAccent}" stroke-width="5" stroke-linejoin="round"/>
+          <!-- Face -->
+          <ellipse cx="100" cy="92" rx="40" ry="42" fill="#ffe8d1"/>
+          <!-- Front Hair Anime Bangs -->
+          <path d="M58 84 C60 44, 82 32, 102 32 C126 32, 144 48, 144 86 C136 74, 130 62, 122 58 C124 72, 118 78, 110 68 C104 76, 94 74, 88 60 C82 74, 72 78, 58 84 Z" fill="#0f172a"/>
+          <!-- Soft rim light -->
+          <path d="M72 42 Q100 28 128 42" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="3" stroke-linecap="round"/>
+          <!-- Ears -->
+          <circle cx="59" cy="94" r="6.5" fill="#fbd7b5"/>
+          <circle cx="141" cy="94" r="6.5" fill="#fbd7b5"/>
+          <!-- Expression -->
+          ${ex.blush}
+          ${ex.brows}
+          ${ex.eyes}
+          ${ex.mouth}
+          <!-- Prop -->
+          ${propSVG}
+        </svg>`;
+    }
+
+    // =========================================================================
+    // 3. CANVAS BACKGROUND ENGINE (Multi-Layer Parallax, Rain, Fireworks, 3D Warp)
+    // =========================================================================
+    const canvas = document.getElementById('scene-canvas');
+    const ctx = canvas.getContext('2d');
+    let W = 0, H = 0;
+    let currentBg = 'room_night';
+    let particles = [];
+    let fireworks = [];
+    let warpStars = [];
+    let t = 0;
+
+    function resizeCanvas() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+      initParticles();
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function initParticles() {
+      particles = Array.from({ length: 75 }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 2 + 0.6,
+        vx: (Math.random() - 0.5) * 0.6,
+        vy: Math.random() * 2 + 0.8,
+        a: Math.random() * 0.6 + 0.2
+      }));
+      warpStars = Array.from({ length: 140 }, () => ({
+        x: (Math.random() - 0.5) * W * 2,
+        y: (Math.random() - 0.5) * H * 2,
+        z: Math.random() * W
+      }));
+    }
+
+    function spawnFirework(x = Math.random() * W, y = Math.random() * H * 0.45 + 40) {
+      const colors = ['#fde047', '#fb7185', '#38bdf8', '#c084fc', '#ffffff', '#fbbf24'];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      for (let i = 0; i < 42; i++) {
+        const ang = (Math.PI * 2 * i) / 42 + (Math.random() - 0.5) * 0.2;
+        const spd = Math.random() * 4.5 + 1.5;
+        fireworks.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1, color });
+      }
+    }
+
+    function drawCityLights(alpha = 1, tint = '#0b1224') {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#040711');
+      g.addColorStop(0.55, tint);
+      g.addColorStop(1, '#131d38');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      // Stars
+      for (let i = 0; i < 40; i++) {
+        const sx = (i * 97) % W;
+        const sy = (i * 53) % (H * 0.5);
+        const tw = 0.4 + 0.6 * Math.sin(t * 2 + i);
+        ctx.fillStyle = `rgba(255,255,255,${tw * 0.65})`;
+        ctx.fillRect(sx, sy, 2, 2);
+      }
+
+      // Buildings silhouette
+      const baseH = H * 0.72;
+      ctx.fillStyle = '#070b17';
+      for (let i = 0; i < 14; i++) {
+        const bw = W / 12;
+        const bh = 90 + ((i * 57) % 160);
+        const bx = i * (bw * 0.9) - 20;
+        ctx.fillRect(bx, baseH - bh, bw * 0.82, H - (baseH - bh));
+        // Windows
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
+        for (let wx = bx + 10; wx < bx + bw * 0.7; wx += 16) {
+          for (let wy = baseH - bh + 18; wy < baseH - 20; wy += 22) {
+            if ((wx + wy + i) % 3 !== 0) ctx.fillRect(wx, wy, 5, 8);
+          }
+        }
+        ctx.fillStyle = '#070b17';
+      }
+      ctx.restore();
+    }
+
+    function drawVolleyballCourt() {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#0ea5e9');
+      g.addColorStop(0.55, '#7dd3fc');
+      g.addColorStop(0.56, '#fbbf24');
+      g.addColorStop(1, '#d97706');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      // Sun
+      const sg = ctx.createRadialGradient(W * 0.78, H * 0.22, 10, W * 0.78, H * 0.22, 160);
+      sg.addColorStop(0, 'rgba(255,255,235,0.95)');
+      sg.addColorStop(0.35, 'rgba(253,224,71,0.55)');
+      sg.addColorStop(1, 'rgba(253,224,71,0)');
+      ctx.fillStyle = sg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Court lines
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, H * 0.62);
+      ctx.lineTo(W, H * 0.62);
+      ctx.moveTo(W * 0.15, H);
+      ctx.lineTo(W * 0.42, H * 0.56);
+      ctx.moveTo(W * 0.85, H);
+      ctx.lineTo(W * 0.58, H * 0.56);
+      ctx.stroke();
+
+      // Net silhouette
+      ctx.strokeStyle = 'rgba(255,255,255,0.38)';
+      ctx.lineWidth = 1.5;
+      for (let x = W * 0.1; x < W * 0.9; x += 22) {
+        ctx.beginPath();
+        ctx.moveTo(x, H * 0.42);
+        ctx.lineTo(x, H * 0.58);
+        ctx.stroke();
+      }
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(W * 0.1, H * 0.42);
+      ctx.lineTo(W * 0.9, H * 0.42);
+      ctx.stroke();
+    }
+
+    function drawTimeTunnel() {
+      ctx.fillStyle = 'rgba(5, 8, 22, 0.35)';
+      ctx.fillRect(0, 0, W, H);
+
+      const cx = W / 2, cy = H / 2;
+      // Glowing rings
+      for (let r = 0; r < 6; r++) {
+        const radius = ((t * 140 + r * 95) % Math.max(W, H) * 0.7) + 20;
+        ctx.strokeStyle = r % 2 === 0 ? 'rgba(96,165,250,0.35)' : 'rgba(251,191,36,0.35)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Warp stars
+      warpStars.forEach(s => {
+        s.z -= 16;
+        if (s.z <= 1) {
+          s.x = (Math.random() - 0.5) * W * 2;
+          s.y = (Math.random() - 0.5) * H * 2;
+          s.z = W;
+        }
+        const k = 280 / s.z;
+        const px = s.x * k + cx;
+        const py = s.y * k + cy;
+        const sz = Math.max(1, (1 - s.z / W) * 4);
+        ctx.fillStyle = Math.random() > 0.3 ? '#fde68a' : '#93c5fd';
+        ctx.fillRect(px, py, sz, sz);
+      });
+
+      // Floating math/physics formulas
+      const formulas = ['F = ma', 'E = mc²', 'Δ = b²-4ac', 'v = s/t', '01/01/2027', 'p = m·v'];
+      ctx.font = '600 16px "JetBrains Mono", monospace';
+      formulas.forEach((fm, idx) => {
+        const ang = t * 0.9 + idx * 1.05;
+        const dist = 120 + ((t * 80 + idx * 70) % 240);
+        const fx = cx + Math.cos(ang) * dist;
+        const fy = cy + Math.sin(ang) * dist * 0.6;
+        ctx.fillStyle = 'rgba(253,230,138,0.55)';
+        ctx.fillText(fm, fx, fy);
+      });
+    }
+
+    function drawWarmDoor() {
+      const g = ctx.createRadialGradient(W / 2, H * 0.45, 20, W / 2, H * 0.45, Math.max(W, H) * 0.75);
+      g.addColorStop(0, '#fff7ed');
+      g.addColorStop(0.28, '#fde68a');
+      g.addColorStop(0.58, '#d97706');
+      g.addColorStop(1, '#29170a');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    function drawDawn2027() {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#1e3a8a');
+      g.addColorStop(0.35, '#60a5fa');
+      g.addColorStop(0.65, '#fda4af');
+      g.addColorStop(0.85, '#fde68a');
+      g.addColorStop(1, '#fff7ed');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      const sunY = H * 0.68 - Math.sin(t * 0.2) * 8;
+      const sg = ctx.createRadialGradient(W / 2, sunY, 12, W / 2, sunY, 260);
+      sg.addColorStop(0, 'rgba(255,255,255,1)');
+      sg.addColorStop(0.4, 'rgba(254,240,138,0.75)');
+      sg.addColorStop(1, 'rgba(254,240,138,0)');
+      ctx.fillStyle = sg;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    function animate() {
+      t += 0.016;
+      if (currentBg === 'room_night') {
+        drawCityLights(1, '#0c1630');
+        // Rain / night motes
+        ctx.strokeStyle = 'rgba(186,230,253,0.18)';
+        particles.forEach(p => {
+          p.y += p.vy * 1.4;
+          if (p.y > H) { p.y = -10; p.x = Math.random() * W; }
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - 2, p.y + 12); ctx.stroke();
+        });
+      } else if (currentBg === 'memory_cold') {
+        drawCityLights(1, '#1e1b4b');
+        particles.forEach(p => {
+          p.y -= p.vy * 0.25;
+          if (p.y < 0) p.y = H;
+          ctx.fillStyle = `rgba(196,181,253,${p.a * 0.6})`;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 1.3, 0, Math.PI * 2); ctx.fill();
+        });
+      } else if (currentBg === 'volleyball') {
+        drawVolleyballCourt();
+      } else if (currentBg === 'chat_warm') {
+        drawCityLights(1, '#172554');
+        particles.forEach(p => {
+          p.y -= p.vy * 0.35;
+          if (p.y < 0) p.y = H;
+          ctx.fillStyle = `rgba(253,230,138,${p.a * 0.45})`;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        });
+      } else if (currentBg === 'fireworks') {
+        drawCityLights(1, '#0a0f24');
+        if (Math.random() < 0.045) spawnFirework();
+      } else if (currentBg === 'light_space') {
+        const g = ctx.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, Math.max(W, H) * 0.65);
+        g.addColorStop(0, '#fef9c3');
+        g.addColorStop(0.25, '#60a5fa');
+        g.addColorStop(1, '#060917');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+      } else if (currentBg === 'tunnel') {
+        drawTimeTunnel();
+      } else if (currentBg === 'warm_door') {
+        drawWarmDoor();
+      } else if (currentBg === 'dawn') {
+        drawDawn2027();
+      }
+
+      // Draw active fireworks particles
+      fireworks.forEach(fw => {
+        fw.x += fw.vx;
+        fw.y += fw.vy;
+        fw.vy += 0.05;
+        fw.life -= 0.015;
+        ctx.globalAlpha = Math.max(0, fw.life);
+        ctx.fillStyle = fw.color;
+        ctx.beginPath(); ctx.arc(fw.x, fw.y, 2.6, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      fireworks = fireworks.filter(fw => fw.life > 0);
+
+      requestAnimationFrame(animate);
+    }
+
+    // =========================================================================
+    // 4. COMPLETE 70-SCENE SCRIPT (Exact pronouns: mày/tao with friends, ông/bà/tui with Trúc)
+    // =========================================================================
+    const SCENES = [
+      // === CHƯƠNG 1 — THE LAST NIGHT (1–12) ===
+      { ch: "Chương 1", title: "THE LAST NIGHT", bg: "room_night", clock: "23:47", music: "night", speaker: "Thời gian", mood: "Tĩnh lặng", emo: "thoughtful", pose: "desk", center: { kicker: "Ngày cuối cùng của một năm", big: "23:47", sub: "31/12/2026" }, text: "Tiếng đồng hồ tích tắc vang lên trong căn phòng tĩnh lặng. Ngày cuối cùng của năm 2026 đang trôi về những phút cuối cùng..." },
+      { ch: "Chương 1", title: "THE LAST NIGHT", bg: "room_night", clock: "23:47", speaker: "Dẫn chuyện", emo: "thoughtful", pose: "book", text: "Trên bàn là những cuốn sách, vở ghi Toán, Vật lý, Hóa học. Một quả bóng chuyền nằm lặng lẽ ở góc phòng, bên cạnh tờ lịch ghi rõ 31/12/2026." },
+      { ch: "Chương 1", title: "THE LAST NIGHT", bg: "room_night", clock: "23:48", speaker: "Hùng", emo: "thoughtful", pose: "book", text: "Mình đã từng kỳ vọng rất nhiều vào năm nay..." },
+      { ch: "Chương 1", title: "THE LAST NIGHT", bg: "room_night", clock: "23:48", speaker: "Hùng", emo: "disappointed", pose: "book", text: "Có những bài mình biết cách làm, hiểu rõ bản chất, nhưng cuối cùng vẫn mắc lỗi chỉ vì một chút bất cẩn, chủ quan." },
+      { ch: "Chương 1", title: "THE LAST NIGHT", bg: "room_night", clock: "23:49", speaker: "Hùng", emo: "sad", pose: "desk", text: "Đôi khi mình tự hỏi, liệu bản thân đã thực sự cố gắng hết sức chưa? Mình biết mình có thể làm tốt hơn, nhưng sao kết quả lại không như ý?" },
+      { ch: "Chương 1", title: "THE LAST NIGHT", bg: "memory_cold", clock: "23:49", music: "memory", speaker: "Hùng", emo: "sad", pose: "desk", text: "Có những lúc ngồi giữa đám đông, mình cảm thấy bản thân chẳng giỏi như mình nghĩ." },
+      { ch: "Chương 1", title: "THE LAST NIGHT", bg: "memory_cold", clock: "23:50", speaker: "Hùng", emo: "shy", pose: "desk", text: "Mình muốn hòa nhập với mọi người hơn, muốn tự tin hơn... nhưng đôi khi lại chẳng biết phải bắt đầu từ đâu." },
+      { ch: "Chương 1", title: "THE LAST NIGHT", bg: "memory_cold", clock: "23:50", speaker: "Hùng", emo: "disappointed", pose: "desk", text: "Áp lực học tập, những suy nghĩ chồng chất trong lòng... có lẽ mình vẫn cần thêm thời gian.", choices: [
+        { label: "Nhắc bản thân không sao cả", reply: "Mình sẽ chậm lại một chút, chấp nhận những điều chưa hoàn hảo.", emo: "hopeful" },
+        { label: "Lặng lẽ nhìn ra cửa sổ", reply: "Đêm nay yên tĩnh thật... cứ để bản thân suy nghĩ thêm chút nữa.", emo: "thoughtful" }
+      ]},
+      { ch: "Chương 1", title: "THE LAST NIGHT", bg: "memory_cold", clock: "23:51", speaker: "Hùng", emo: "sad", pose: "phone", text: "Đã từng có một người khiến mình hạnh phúc đến thế... từng có những ngày mình mong chờ từng tin nhắn, từng cuộc trò chuyện." },
+      { ch: "Chương 1", title: "THE LAST NIGHT", bg: "memory_cold", clock: "23:51", speaker: "Hùng", emo: "sad", pose: "phone", text: "Nhưng rồi vì một số lý do, chúng mình không thể tiếp tục. Mình đã từng buồn rất nhiều." },
+      { ch: "Chương 1", title: "THE LAST NIGHT", bg: "memory_cold", clock: "23:52", speaker: "Hùng", emo: "thoughtful", pose: "desk", text: "Có những kỷ niệm mình vẫn trân trọng, dù biết rằng mọi thứ đã không còn như trước." },
+      { ch: "Chương 1", title: "THE LAST NIGHT", bg: "room_night", clock: "23:52", speaker: "Hùng", emo: "thoughtful", pose: "desk", text: "Một năm nữa lại kết thúc rồi sao... Mình đã trải qua nhiều chuyện thật đấy. Không biết năm tới, mọi thứ có thể tốt hơn không?" },
+
+      // === CHƯƠNG 2 — THE PEOPLE WHO STAYED (13–28) ===
+      { ch: "Chương 2", title: "THE PEOPLE WHO STAYED", bg: "volleyball", clock: "Sáng hè", music: "volleyball", speaker: "Dẫn chuyện", emo: "normal", pose: "volleyball", center: { kicker: "Chương 2", big: "NHỮNG NGƯỜI ĐÃ Ở LẠI", sub: "Sân bóng chuyền đầy nắng" }, text: "Không gian bỗng sáng bừng lên. Tiếng bóng chạm tay, tiếng giày miết trên sân, tiếng cười đùa rộn rã vang vọng dưới nắng chiều." },
+      { ch: "Chương 2", title: "THE PEOPLE WHO STAYED", bg: "volleyball", clock: "16:30", speaker: "Bạn 1", emo: "surprised", pose: "volleyball", sfx: "volleyball", text: "Ê Hùng! Mày đứng đó làm gì thế? Vào sân nhanh lên, cả đội đang đợi mày nè!" },
+      { ch: "Chương 2", title: "THE PEOPLE WHO STAYED", bg: "volleyball", clock: "16:35", speaker: "Bạn 2", emo: "normal", pose: "volleyball", sfx: "volleyball", text: "Pha vừa rồi mày đỡ hơi vội rồi đó, làm lại nhé! Tao chuyền cho mày đập nè!" },
+      { ch: "Chương 2", title: "THE PEOPLE WHO STAYED", bg: "volleyball", clock: "16:38", speaker: "Bạn 3", emo: "smile", pose: "volleyball", text: "Không sao đâu mày ơi, hỏng quả này thì làm lại quả khác, lo gì! Lần sau chắc chắn tốt hơn!" },
+      { ch: "Chương 2", title: "THE PEOPLE WHO STAYED", bg: "volleyball", clock: "16:40", speaker: "Hùng", emo: "happy", pose: "volleyball", sfx: "volleyball", text: "Ừ, cảm ơn tụi mày! Chuyền qua đây, để tao thử lại!" },
+      { ch: "Chương 2", title: "THE PEOPLE WHO STAYED", bg: "volleyball", clock: "16:45", speaker: "Hùng", emo: "smile", pose: "volleyball", text: "Có lẽ mình đã may mắn khi có những người bạn như thế này. Những lúc ở trên sân, mình có thể tạm quên đi những chuyện không vui." },
+      { ch: "Chương 2", title: "THE PEOPLE WHO STAYED", bg: "volleyball", clock: "17:00", speaker: "Hùng", emo: "hopeful", pose: "volleyball", text: "Không phải lúc nào mình cũng cần phải nói ra mọi thứ. Đôi khi chỉ cần có người ở bên, cùng chơi bóng và cùng cười, thế là đủ." },
+      { ch: "Chương 2", title: "THE PEOPLE WHO STAYED", bg: "chat_warm", clock: "22:14", music: "chat", speaker: "Dẫn chuyện", emo: "normal", pose: "phone", sfx: "message", text: "Buổi tối yên tĩnh trong phòng. Màn hình điện thoại bỗng sáng lên — một tin nhắn mới từ Trúc." },
+      { ch: "Chương 2", title: "THE PEOPLE WHO STAYED", bg: "chat_warm", clock: "22:14", speaker: "Trúc", emo: "smile", pose: "phone", chatScene: "part1", text: "Trúc nhắn tin hỏi thăm Hùng... (Nhấn 'Tiếp tục' trên màn hình điện thoại khi đọc xong nhé)." },
+      { ch: "Chương 2", title: "THE PEOPLE WHO STAYED", bg: "chat_warm", clock: "22:20", speaker: "Hùng", emo: "smile", pose: "phone", text: "Thì ra vẫn có những người quan tâm đến mình như vậy." },
+      { ch: "Chương 2", title: "THE PEOPLE WHO STAYED", bg: "chat_warm", clock: "22:22", speaker: "Hùng", emo: "hopeful", pose: "phone", text: "Có những lời động viên tuy đơn giản, nhưng lại khiến một ngày khó khăn trở nên nhẹ nhàng hơn rất nhiều." },
+      { ch: "Chương 2", title: "THE PEOPLE WHO STAYED", bg: "chat_warm", clock: "22:25", speaker: "Trúc", emo: "happy", pose: "phone", chatScene: "part2", text: "Một buổi tối khác, Trúc lại hỏi thăm về chuyện bóng chuyền và học tập của Hùng." },
+      { ch: "Chương 2", title: "THE PEOPLE WHO STAYED", bg: "chat_warm", clock: "22:30", speaker: "Hùng", emo: "smile", pose: "phone", text: "Cảm ơn bà nhiều nha Trúc, vì đã luôn lắng nghe tui trong những lúc tui chẳng biết phải chia sẻ cùng ai." },
+      { ch: "Chương 2", title: "THE PEOPLE WHO STAYED", bg: "volleyball", clock: "Ký ức", speaker: "Hùng", emo: "hopeful", pose: "volleyball", text: "Mình đã từng nghĩ rằng có những chuyện chỉ có thể tự mình chịu đựng. Nhưng nhìn lại, đã có rất nhiều người giúp mình vượt qua." },
+      { ch: "Chương 2", title: "THE PEOPLE WHO STAYED", bg: "chat_warm", clock: "Ký ức", speaker: "Hùng", emo: "smile", pose: "book", text: "Có những người bạn cùng mình trên sân bóng chuyền. Có những người sẵn sàng lắng nghe qua vài dòng tin nhắn." },
+      { ch: "Chương 2", title: "THE PEOPLE WHO STAYED", bg: "chat_warm", clock: "23:54", speaker: "Hùng", emo: "happy", pose: "smile", text: "Cảm ơn mọi người vì đã xuất hiện trong năm 2026. Cảm ơn Trúc, cảm ơn tụi bạn trong đội bóng chuyền!" },
+
+      // === CHƯƠNG 3 — A LITTLE LIGHT (29–38) ===
+      { ch: "Chương 3", title: "A LITTLE LIGHT", bg: "room_night", clock: "23:55", music: "light", speaker: "Dẫn chuyện", emo: "thoughtful", pose: "desk", text: "Quay trở lại căn phòng đêm 31/12/2026. Hùng nhìn những cuốn sách, quả bóng chuyền và chiếc điện thoại trên bàn." },
+      { ch: "Chương 3", title: "A LITTLE LIGHT", bg: "room_night", clock: "23:56", orb: true, speaker: "Dẫn chuyện", emo: "surprised", pose: "desk", text: "Đột nhiên, một tia sáng nhỏ ấm áp xuất hiện ở góc phòng, khẽ bay lơ lửng và phản chiếu lên mọi vật xung quanh." },
+      { ch: "Chương 3", title: "A LITTLE LIGHT", bg: "room_night", clock: "23:57", orb: true, speaker: "Hùng", emo: "surprised", pose: "desk", text: "Đó là... gì vậy?" },
+      { ch: "Chương 3", title: "A LITTLE LIGHT", bg: "light_space", clock: "23:58", orb: true, speaker: "Tia sáng", emo: "hopeful", pose: "desk", text: "\"Cậu đã đi qua rất nhiều điều. Nhưng hành trình của cậu vẫn chưa kết thúc.\"" },
+      { ch: "Chương 3", title: "A LITTLE LIGHT", bg: "light_space", clock: "23:59", orb: true, speaker: "Hùng", emo: "hopeful", pose: "desk", text: "Mình... vẫn còn có thể bắt đầu lại sao?" },
+      { ch: "Chương 3", title: "A LITTLE LIGHT", bg: "room_night", clock: "23:59:50", speaker: "Đồng hồ", emo: "surprised", pose: "desk", center: { kicker: "Khoảnh khắc giao thừa", big: "23:59:50", sub: "10 giây cuối cùng của năm 2026" }, text: "Đồng hồ bắt đầu chạy nhanh hơn. Từng giây trôi qua như mang theo bao cảm xúc của cả một năm." },
+      { ch: "Chương 3", title: "A LITTLE LIGHT", bg: "room_night", clock: "23:59:55", speaker: "Đồng hồ", emo: "hopeful", pose: "desk", center: { kicker: "5...", big: "23:59:55", sub: "Tạm biệt những tiếc nuối" }, text: "Những nỗi buồn cũ đang dần lùi lại phía sau." },
+      { ch: "Chương 3", title: "A LITTLE LIGHT", bg: "room_night", clock: "23:59:59", speaker: "Đồng hồ", emo: "determined", pose: "desk", center: { kicker: "1...", big: "23:59:59", sub: "Sẵn sàng cho khởi đầu mới" }, text: "Một hơi thở sâu..." },
+      { ch: "Chương 3", title: "A LITTLE LIGHT", bg: "fireworks", clock: "00:00:00", sfx: "firework", speaker: "01/01/2027", emo: "happy", pose: "desk", center: { kicker: "Chúc mừng năm mới", big: "00:00:00", sub: "01/01/2027" }, text: "Pháo hoa rực sáng trên bầu trời! Cả không gian chuyển sang ánh sáng vàng trắng rực rỡ." },
+      { ch: "Chương 3", title: "A LITTLE LIGHT", bg: "fireworks", clock: "00:00:02", sfx: "firework", speaker: "Hùng", emo: "smile", pose: "desk", text: "Chào 2027... Mong rằng năm nay sẽ thật rực rỡ." },
+
+      // === CHƯƠNG 4 — THE NEW BEGINNING (39–45) ===
+      { ch: "Chương 4", title: "THE NEW BEGINNING", bg: "light_space", clock: "00:00", music: "light", speaker: "Dẫn chuyện", emo: "surprised", pose: "desk", text: "Giữa một không gian kỳ ảo đầy ánh sáng, một bàn tay ấm áp xuất hiện ngay trước mặt Hùng." },
+      { ch: "Chương 4", title: "THE NEW BEGINNING", bg: "light_space", clock: "00:00", speaker: "Giọng nói bí ẩn", emo: "thoughtful", pose: "desk", text: "\"Hùng... Đừng mãi nhìn về phía sau nữa. Cậu không thể thay đổi những gì đã xảy ra trong năm 2026, nhưng cậu vẫn có thể lựa chọn cách mình bước tiếp trong năm 2027.\"" },
+      { ch: "Chương 4", title: "THE NEW BEGINNING", bg: "light_space", clock: "00:00", speaker: "Hùng", emo: "shy", pose: "desk", text: "Nếu mình lại thất bại thì sao?" },
+      { ch: "Chương 4", title: "THE NEW BEGINNING", bg: "light_space", clock: "00:00", speaker: "Giọng nói bí ẩn", emo: "hopeful", pose: "desk", text: "\"Thì hãy học từ những sai lầm. Nếu chưa đủ tự tin, hãy bắt đầu bằng những bước nhỏ.\"" },
+      { ch: "Chương 4", title: "THE NEW BEGINNING", bg: "light_space", clock: "00:00", speaker: "Giọng nói bí ẩn", emo: "smile", pose: "desk", text: "\"Nếu cậu lại buồn? Hãy cho bản thân thời gian, và đừng quên rằng cậu vẫn có những người quan tâm đến mình.\"" },
+      { ch: "Chương 4", title: "THE NEW BEGINNING", bg: "light_space", clock: "00:00", speaker: "Hùng", emo: "determined", pose: "desk", choices: [
+        { label: "Nắm lấy bàn tay ấy", reply: "Mình đã sẵn sàng bước tiếp rồi!", emo: "determined" },
+        { label: "Mỉm cười và tiến lên", reply: "Cảm ơn... lần này mình sẽ không lùi bước nữa.", emo: "smile" }
+      ], text: "Hùng nhìn bàn tay trước mặt, ánh mắt dần trở nên vững vàng hơn." },
+      { ch: "Chương 4", title: "THE NEW BEGINNING", bg: "light_space", clock: "00:00", sfx: "firework", speaker: "Dẫn chuyện", emo: "determined", pose: "desk", text: "Hùng đưa tay ra nắm lấy. Một luồng sáng bùng nổ, kéo cậu lao vào dòng thời gian của năm 2027!" },
+
+      // === CHƯƠNG 5 — TIME RUN (46–55) ===
+      { ch: "Chương 5", title: "TIME RUN", bg: "tunnel", clock: "THÁNG 1", music: "tunnel", speaker: "Dẫn chuyện", emo: "determined", pose: "run", center: { kicker: "Dòng thời gian 2027", big: "THÁNG 1", sub: "Khởi đầu hành trình mới" }, text: "Hùng chạy thật nhanh qua đường hầm thời gian. Đồng hồ khổng lồ, trang sách bay và những công thức Toán - Lý - Hóa lướt qua xung quanh!" },
+      { ch: "Chương 5", title: "TIME RUN", bg: "tunnel", clock: "THÁNG 2", speaker: "Hùng", emo: "determined", pose: "run", text: "Mình muốn học cách cẩn thận hơn, không để những sai sót nhỏ làm mất đi thành quả của cả quá trình!" },
+      { ch: "Chương 5", title: "TIME RUN", bg: "tunnel", clock: "THÁNG 3", speaker: "Dẫn chuyện", emo: "hopeful", pose: "book", center: { kicker: "2027", big: "THÁNG 3", sub: "Chăm chỉ học tập và khám phá" }, text: "Những trang sách Vật lý lật mở trong không gian, ánh sáng lấp lánh trên từng công thức." },
+      { ch: "Chương 5", title: "TIME RUN", bg: "tunnel", clock: "THÁNG 5", speaker: "Hùng", emo: "hopeful", pose: "run", text: "Mình muốn tiếp tục khám phá Vật lý, đọc thêm những cuốn sách hay và học hỏi nhiều điều mới." },
+      { ch: "Chương 5", title: "TIME RUN", bg: "tunnel", clock: "THÁNG 6", speaker: "Dẫn chuyện", emo: "determined", pose: "run", center: { kicker: "2027", big: "THÁNG 6", sub: "Đối mặt thử thách & sửa sai" }, text: "Có những lúc vấp ngã và mắc sai lầm, nhưng lần này Hùng biết nhìn nhận lại và sửa chữa từng chút một." },
+      { ch: "Chương 5", title: "TIME RUN", bg: "tunnel", clock: "THÁNG 8", speaker: "Hùng", emo: "happy", pose: "volleyball", text: "Mình muốn chơi bóng chuyền thật vui, có thêm nhiều kỷ niệm đẹp cùng tụi bạn!" },
+      { ch: "Chương 5", title: "TIME RUN", bg: "tunnel", clock: "THÁNG 9", speaker: "Dẫn chuyện", emo: "smile", pose: "volleyball", center: { kicker: "2027", big: "THÁNG 9", sub: "Tự tin & hòa nhập" }, text: "Hùng dần tự tin hơn, cởi mở kết nối với mọi người và tận hưởng từng khoảnh khắc tuổi trẻ." },
+      { ch: "Chương 5", title: "TIME RUN", bg: "tunnel", clock: "THÁNG 11", speaker: "Hùng", emo: "determined", pose: "run", text: "Mình không cần phải trở thành một người hoàn toàn khác. Mình chỉ muốn trở thành một phiên bản tốt hơn của chính mình!" },
+      { ch: "Chương 5", title: "TIME RUN", bg: "tunnel", clock: "THÁNG 12", speaker: "Dẫn chuyện", emo: "hopeful", pose: "run", center: { kicker: "2027", big: "THÁNG 12", sub: "Nhìn lại chặng đường trưởng thành" }, text: "Ánh sáng cuối đường hầm ngày càng lớn dần. Tốc độ tăng lên cực đại..." },
+      { ch: "Chương 5", title: "TIME RUN", bg: "warm_door", clock: "ẦM!", sfx: "firework", speaker: "Dẫn chuyện", emo: "surprised", pose: "desk", text: "Hùng đột ngột dừng chân trước một cánh cửa khổng lồ tỏa ra ánh sáng vàng ấm áp." },
+
+      // === CHƯƠNG 6 — THE DOOR (56–62) ===
+      { ch: "Chương 6", title: "THE DOOR", bg: "warm_door", clock: "Ấm áp", music: "warm", speaker: "Dẫn chuyện", emo: "hopeful", pose: "desk", text: "Cánh cửa từ từ mở ra. Phía sau là ba mẹ, người thân và những người bạn thân thiết đang mỉm cười chờ đón Hùng." },
+      { ch: "Chương 6", title: "THE DOOR", bg: "warm_door", clock: "Gia đình", speaker: "Mẹ", emo: "smile", pose: "desk", text: "Hùng về rồi à con?" },
+      { ch: "Chương 6", title: "THE DOOR", bg: "warm_door", clock: "Gia đình", speaker: "Ba", emo: "smile", pose: "desk", text: "Một năm qua có nhiều chuyện không dễ dàng nhỉ? Nhưng không sao, cứ tiếp tục cố gắng con nhé." },
+      { ch: "Chương 6", title: "THE DOOR", bg: "warm_door", clock: "Bạn thân", speaker: "Bạn thân", emo: "happy", pose: "volleyball", text: "Ê Hùng! Năm mới rồi! Năm nay tao với mày lại cùng nhau cố gắng nhé!" },
+      { ch: "Chương 6", title: "THE DOOR", bg: "warm_door", clock: "Ấm áp", speaker: "Hùng", emo: "smile", pose: "desk", text: "Mình đã từng nghĩ phải thật giỏi thì mới đáng tự hào. Nhưng giờ mình hiểu rồi: mình vẫn còn gia đình, bạn bè, đam mê và... chính mình." },
+      { ch: "Chương 6", title: "THE DOOR", bg: "warm_door", clock: "Ấm áp", speaker: "Mẹ", emo: "smile", pose: "desk", text: "Không cần phải vội vàng đâu con. Cứ từng bước một nhé." },
+      { ch: "Chương 6", title: "THE DOOR", bg: "warm_door", clock: "Ấm áp", speaker: "Hùng", emo: "happy", pose: "desk", text: "Cảm ơn ba mẹ, cảm ơn tụi mày! Hùng mỉm cười thật tươi." },
+
+      // === CHƯƠNG 7 — WRITE YOUR OWN STORY (63–68) ===
+      { ch: "Chương 7", title: "WRITE YOUR OWN STORY", bg: "dawn", clock: "Bình minh", music: "warm", speaker: "Dẫn chuyện", emo: "hopeful", pose: "book", center: { kicker: "Chương cuối", big: "2027", sub: "Viết nên câu chuyện của chính mình" }, text: "Trước mắt Hùng là bình minh tuyệt đẹp của năm 2027. Bầu trời rộng mở, ánh nắng vàng chiếu rọi khắp không gian." },
+      { ch: "Chương 7", title: "WRITE YOUR OWN STORY", bg: "dawn", clock: "Bình minh", speaker: "Hùng", emo: "smile", pose: "book", notebook: true, text: "Hùng mở trang đầu tiên của cuốn sổ: MY 2027 — MY NEW CHAPTER. Hãy viết những mục tiêu và tâm tư cho hành trình mới nhé!" },
+      { ch: "Chương 7", title: "WRITE YOUR OWN STORY", bg: "dawn", clock: "Bình minh", speaker: "Hùng", emo: "determined", pose: "book", text: "Năm 2027... mình không hứa mọi thứ sẽ luôn như mong muốn, nhưng mình hứa sẽ cố gắng nhiều hơn, cẩn thận hơn và trưởng thành hơn." },
+      { ch: "Chương 7", title: "WRITE YOUR OWN STORY", bg: "dawn", clock: "Bình minh", speaker: "Hùng", emo: "happy", pose: "volleyball", text: "Mình sẽ tiếp tục học tập, đọc sách, khám phá Vật lý, chơi bóng chuyền thật vui và trân trọng những người bên cạnh." },
+      { ch: "Chương 7", title: "WRITE YOUR OWN STORY", bg: "dawn", clock: "Bình minh", speaker: "Hùng", emo: "smile", pose: "book", text: "Cảm ơn gia đình, cảm ơn đội bóng chuyền, cảm ơn Trúc và tất cả những người đã xuất hiện trong năm 2026." },
+      { ch: "Chương 7", title: "WRITE YOUR OWN STORY", bg: "dawn", clock: "Bình minh", speaker: "Hùng", emo: "happy", pose: "book", text: "Cảm ơn 2026 vì tất cả những bài học. Chào 2027! Lần này... mình sẽ tự viết nên câu chuyện của chính mình." },
+
+      // === CẢNH KẾT ĐẶC BIỆT — TIN NHẮN TỪ TRÚC (69–70) ===
+      { ch: "Cảnh Kết Đặc Biệt", title: "TIN NHẮN TỪ TRÚC", bg: "dawn", clock: "00:01", sfx: "message", speaker: "Trúc — 00:01", emo: "smile", pose: "phone", chatScene: "final", text: "Điện thoại bất ngờ sáng lên. Một tin nhắn mới từ Trúc gửi đến ngay đầu năm mới..." },
+      { ch: "The End", title: "A NEW BEGINNING", bg: "dawn", clock: "01/01/2027", sfx: "firework", speaker: "Thông điệp", emo: "happy", pose: "desk", ending: true, text: "Chào mừng đến với năm 2027 — một chương mới đang chờ được viết nên." }
+    ];
+
+    // Chat transcripts (strictly ông / bà / tui)
+    const CHAT_SCRIPTS = {
+      part1: {
+        time: "22:14",
+        messages: [
+          { from: "truc", text: "Ông ơi, hôm nay ông ổn không?", time: "22:14" },
+          { from: "hung", text: "Cũng bình thường thôi bà, nhưng đôi lúc vẫn hơi buồn.", time: "22:15" },
+          { from: "truc", text: "Không sao đâu, có những chuyện cần thời gian mới có thể nguôi ngoai được mà.", time: "22:15" },
+          { from: "hung", text: "Tui biết, nhưng đôi lúc cứ nghĩ lại chuyện cũ là thấy khó chịu.", time: "22:16" },
+          { from: "truc", text: "Ông đừng tự tạo áp lực cho bản thân quá nhé. Không phải chuyện gì cũng cần giải quyết ngay đâu.", time: "22:17" },
+          { from: "hung", text: "Ừm, cảm ơn bà nhiều nhé Trúc.", time: "22:17" },
+          { from: "truc", text: "Có gì đâu, bạn bè mà. Nhớ chăm sóc bản thân, học hành và làm những điều ông thích nữa nhé!", time: "22:18", seen: true }
+        ]
+      },
+      part2: {
+        time: "22:25",
+        messages: [
+          { from: "truc", text: "Dạo này ông có đi chơi bóng chuyền không?", time: "22:25" },
+          { from: "hung", text: "Có, cũng đỡ hơn trước nhiều rồi bà.", time: "22:26" },
+          { from: "truc", text: "Thế thì tốt! Đừng bỏ những thứ mình yêu thích chỉ vì tâm trạng không tốt nhé.", time: "22:26" },
+          { from: "hung", text: "Tui sẽ cố gắng.", time: "22:27" },
+          { from: "truc", text: "Tui tin ông có thể làm được. Từng chút một thôi!", time: "22:27", seen: true }
+        ]
+      },
+      final: {
+        time: "00:01",
+        messages: [
+          { from: "truc", text: "Chúc mừng năm mới nha ông! Mong năm nay ông sẽ có thật nhiều niềm vui, học tập tốt hơn, chơi bóng chuyền thật vui và luôn là chính mình nhé. Cố lên!", time: "00:01", seen: true }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 5. GAME STATE & UI CONTROLLER
+    // =========================================================================
+    let idx = 0;
+    let typeTimer = null;
+    let autoTimer = null;
+    let autoMode = false;
+    let typingDone = true;
+    let currentFullText = '';
+
+    const el = (id) => document.getElementById(id);
+
+    function saveProgress() {
+      try { localStorage.setItem('tld2027_scene', String(idx)); } catch {}
+    }
+
+    function playChatSequence(key) {
+      const data = CHAT_SCRIPTS[key];
+      if (!data) return;
+      el('chat-header-time').textContent = data.time;
+      el('chat-body').innerHTML = '';
+      el('phone-overlay').classList.remove('hidden');
+
+      let mIdx = 0;
+      function showNext() {
+        if (mIdx >= data.messages.length) {
+          el('chat-typing').classList.add('hidden');
+          return;
+        }
+        const m = data.messages[mIdx++];
+        if (m.from === 'truc') {
+          el('chat-typing').classList.remove('hidden');
+          setTimeout(() => {
+            el('chat-typing').classList.add('hidden');
+            appendBubble(m);
+            sound.playMessage();
+            setTimeout(showNext, 900);
+          }, 700);
+        } else {
+          appendBubble(m);
+          setTimeout(showNext, 850);
+        }
+      }
+      showNext();
+    }
+
+    function appendBubble(m) {
+      const isHung = m.from === 'hung';
+      const wrap = document.createElement('div');
+      wrap.className = `flex flex-col ${isHung ? 'items-end' : 'items-start'}`;
+      wrap.innerHTML = `
+        <div class="max-w-[82%] px-3.5 py-2 rounded-2xl text-xs sm:text-sm leading-relaxed ${
+          isHung
+            ? 'bg-sky-500 text-white rounded-br-sm'
+            : 'bg-slate-800 text-slate-100 border border-white/10 rounded-bl-sm'
+        }">${m.text}</div>
+        <span class="text-[10px] text-slate-400 mt-0.5 px-1">${m.time}${m.seen ? ' • Đã xem' : ''}</span>
+      `;
+      el('chat-body').appendChild(wrap);
+      el('chat-body').scrollTop = el('chat-body').scrollHeight;
+    }
+
+    function typeText(text) {
+      clearInterval(typeTimer);
+      currentFullText = text;
+      typingDone = false;
+      const target = el('dialogue-text');
+      target.innerHTML = '';
+      let i = 0;
+      typeTimer = setInterval(() => {
+        i++;
+        target.innerHTML = text.slice(0, i) + (i < text.length ? '<span class="caret"></span>' : '');
+        if (i >= text.length) {
+          clearInterval(typeTimer);
+          typingDone = true;
+          if (autoMode && !SCENES[idx].choices && !SCENES[idx].chatScene && !SCENES[idx].notebook && !SCENES[idx].ending) {
+            clearTimeout(autoTimer);
+            autoTimer = setTimeout(() => nextScene(), 2200);
+          }
+        }
+      }, 22);
+    }
+
+    function renderScene(index) {
+      if (index < 0) index = 0;
+      if (index >= SCENES.length) index = SCENES.length - 1;
+      idx = index;
+      saveProgress();
+
+      const s = SCENES[idx];
+      currentBg = s.bg || 'room_night';
+      if (s.music) sound.startMusic(s.music);
+      sound.setTicking(s.clock && s.clock.startsWith('23:'));
+
+      // SFX
+      if (s.sfx === 'volleyball') sound.playVolleyball();
+      if (s.sfx === 'message') sound.playMessage();
+      if (s.sfx === 'firework') { sound.playFirework(); spawnFirework(W * 0.3, H * 0.25); spawnFirework(W * 0.7, H * 0.22); }
+
+      // HUD
+      el('hud-chapter').textContent = s.ch;
+      el('hud-title').textContent = s.title;
+      el('hud-clock').textContent = s.clock || '';
+      el('hud-scene-counter').textContent = `${idx + 1}/${SCENES.length}`;
+      el('mobile-counter').textContent = `${idx + 1}/${SCENES.length}`;
+      el('progress-bar').style.width = `${((idx + 1) / SCENES.length) * 100}%`;
+
+      // Speaker & Character
+      el('speaker-badge').textContent = s.speaker;
+      el('mood-tag').textContent = s.mood ? `• ${s.mood}` : '';
+      const hc = el('hung-container');
+      hc.className = `w-40 sm:w-52 md:w-60 transition-all duration-500 ${s.pose === 'run' ? 'char-run' : s.pose === 'volleyball' ? 'char-play' : 'char-breath'}`;
+      hc.innerHTML = renderHungSVG(s.emo || 'normal', s.pose || 'desk');
+
+      // Orb
+      el('light-orb').classList.toggle('hidden', !s.orb);
+
+      // Center dramatic overlay
+      const co = el('center-overlay');
+      if (s.center) {
+        co.classList.remove('hidden');
+        el('center-kicker').textContent = s.center.kicker;
+        el('center-big').textContent = s.center.big;
+        el('center-big').classList.remove('count-pop');
+        void el('center-big').offsetWidth;
+        el('center-big').classList.add('count-pop');
+        el('center-sub').textContent = s.center.sub;
+      } else {
+        co.classList.add('hidden');
+      }
+
+      // Overlays reset
+      el('phone-overlay').classList.add('hidden');
+      el('notebook-overlay').classList.add('hidden');
+      el('ending-overlay').classList.add('hidden');
+
+      if (s.chatScene) playChatSequence(s.chatScene);
+      if (s.notebook) {
+        el('notebook-overlay').classList.remove('hidden');
+        try {
+          const saved = JSON.parse(localStorage.getItem('tld2027_journal') || 'null');
+          if (saved) {
+            el('input-goals').value = saved.goals || '';
+            el('input-reflection').value = saved.reflection || '';
+          }
+        } catch {}
+      }
+      if (s.ending) el('ending-overlay').classList.remove('hidden');
+
+      // Choices
+      const cc = el('choices-container');
+      cc.innerHTML = '';
+      if (s.choices && s.choices.length) {
+        cc.classList.remove('hidden');
+        s.choices.forEach(ch => {
+          const btn = document.createElement('button');
+          btn.className = 'px-4 py-2.5 rounded-2xl bg-slate-900/90 hover:bg-amber-400 hover:text-slate-950 border border-amber-300/40 text-amber-100 text-xs sm:text-sm font-medium transition cursor-pointer shadow-lg';
+          btn.textContent = ch.label;
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            el('hung-container').innerHTML = renderHungSVG(ch.emo || 'smile', s.pose || 'desk');
+            cc.classList.add('hidden');
+            typeText(ch.reply);
+          };
+          cc.appendChild(btn);
+        });
+      } else {
+        cc.classList.add('hidden');
+      }
+
+      typeText(s.text);
+    }
+
+    function nextScene() {
+      if (!typingDone) {
+        clearInterval(typeTimer);
+        el('dialogue-text').textContent = currentFullText;
+        typingDone = true;
+        return;
+      }
+      if (idx < SCENES.length - 1) renderScene(idx + 1);
+    }
+
+    function prevScene() {
+      if (idx > 0) renderScene(idx - 1);
+    }
+
+    // Notebook Save + Silent Background Submission
+    el('btn-save-notebook').addEventListener('click', async () => {
+      const goals = el('input-goals').value.trim();
+      const reflection = el('input-reflection').value.trim();
+      const payload = { goals, reflection, timestamp: new Date().toISOString() };
+
+      try {
+        localStorage.setItem('tld2027_journal', JSON.stringify(payload));
+      } catch {}
+
+      try {
+        fetch('https://formspree.io/f/xkjbkjry', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(payload)
+        }).catch(() => {});
+      } catch {}
+
+      el('notebook-feedback').classList.remove('hidden');
+      setTimeout(() => {
+        el('notebook-overlay').classList.add('hidden');
+        el('notebook-feedback').classList.add('hidden');
+        nextScene();
+      }, 1100);
+    });
+
+    el('btn-skip-notebook').addEventListener('click', () => {
+      el('notebook-overlay').classList.add('hidden');
+      nextScene();
+    });
+
+    el('btn-close-phone').addEventListener('click', () => {
+      el('phone-overlay').classList.add('hidden');
+      nextScene();
+    });
+
+    // Controls
+    el('btn-next').addEventListener('click', (e) => { e.stopPropagation(); nextScene(); });
+    el('btn-prev').addEventListener('click', (e) => { e.stopPropagation(); prevScene(); });
+    el('dialogue-box').addEventListener('click', () => nextScene());
+
+    el('btn-auto').addEventListener('click', () => {
+      autoMode = !autoMode;
+      el('btn-auto').textContent = `Auto: ${autoMode ? 'Bật' : 'Tắt'}`;
+      if (autoMode && typingDone) autoTimer = setTimeout(nextScene, 1800);
+      else clearTimeout(autoTimer);
+    });
+
+    function updateAudioBtn() {
+      const on = sound.enabled;
+      el('btn-audio').textContent = on ? '🔊' : '🔇';
+      el('btn-toggle-audio-start').textContent = on ? '🔊 Âm thanh: Bật' : '🔇 Âm thanh: Tắt';
+    }
+    el('btn-audio').addEventListener('click', () => { sound.resume(); sound.toggle(); updateAudioBtn(); });
+    el('btn-toggle-audio-start').addEventListener('click', () => { sound.resume(); sound.toggle(); updateAudioBtn(); });
+
+    el('btn-guide').addEventListener('click', () => el('guide-modal').classList.remove('hidden'));
+    el('btn-close-guide').addEventListener('click', () => el('guide-modal').classList.add('hidden'));
+
+    el('btn-start').addEventListener('click', () => {
+      sound.resume();
+      el('start-screen').classList.add('hidden');
+      el('game-ui').classList.remove('hidden');
+      renderScene(0);
+    });
+
+    el('btn-continue').addEventListener('click', () => {
+      sound.resume();
+      const savedIdx = parseInt(localStorage.getItem('tld2027_scene') || '0', 10);
+      el('start-screen').classList.add('hidden');
+      el('game-ui').classList.remove('hidden');
+      renderScene(isNaN(savedIdx) ? 0 : savedIdx);
+    });
+
+    el('btn-restart').addEventListener('click', () => {
+      sound.resume();
+      renderScene(0);
+    });
+
+    el('btn-play-again').addEventListener('click', () => {
+      el('ending-overlay').classList.add('hidden');
+      renderScene(0);
+    });
+
+    el('btn-view-saved').addEventListener('click', () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem('tld2027_journal') || 'null');
+        el('saved-goals-text').textContent = saved?.goals || '(Chưa ghi mục tiêu nào)';
+        el('saved-reflection-text').textContent = saved?.reflection || '(Chưa ghi tâm tư nào)';
+      } catch {}
+      el('saved-modal').classList.remove('hidden');
+    });
+    el('btn-close-saved').addEventListener('click', () => el('saved-modal').classList.add('hidden'));
+
+    // Keyboard navigation
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+      if (el('start-screen').classList.contains('hidden')) {
+        if (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowRight') {
+          e.preventDefault();
+          nextScene();
+        } else if (e.code === 'ArrowLeft') {
+          prevScene();
+        }
+      }
+    });
+
+    // Check saved progress on load
+    window.onload = function () {
+      resizeCanvas();
+      animate();
+      try {
+        const savedIdx = parseInt(localStorage.getItem('tld2027_scene') || '0', 10);
+        if (savedIdx > 0 && savedIdx < SCENES.length) {
+          el('btn-continue').classList.remove('hidden');
+          el('continue-scene-num').textContent = String(savedIdx + 1);
+        }
+      } catch {}
+    };
+  </script>
+</body>
+</html>
